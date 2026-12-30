@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080510">
+<title>إلى لمو 🤍</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#080510;color:white;
+ font-family:'Cairo',sans-serif;
+}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* شاشة الرمز */
+#lockScreen{
+ position:fixed;inset:0;z-index:100;
+ display:grid;place-items:center;padding:20px;
+ background:radial-gradient(circle at 50% 30%,#382044,#100b1c 55%,#05040a);
+ transition:opacity 1s,visibility 1s;
+}
+#lockScreen.hide{opacity:0;visibility:hidden;pointer-events:none}
+.lockCard{
+ width:min(100%,350px);text-align:center;padding:28px 22px;
+ border:1px solid #e6a3df44;border-radius:27px;
+ background:#21142bbd;backdrop-filter:blur(20px);
+ box-shadow:0 0 50px #d94bc522;
+}
+.lockFlower{font-size:43px}
+.lockCard h2{font:36px Amiri;margin:5px;color:#ffe2fa}
+.lockCard p{font-size:13px;color:#e6c9e4}
+.dots{display:flex;justify-content:center;gap:14px;margin:20px;direction:ltr}
+.dot{width:12px;height:12px;border:1px solid #f4a6e8;border-radius:50%}
+.dot.active{background:#ff8ce7;box-shadow:0 0 13px #ff6bdc}
+#keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;direction:ltr}
+#keypad button{
+ min-height:52px;border:1px solid #ffffff24;border-radius:16px;
+ background:#ffffff0b;color:white;font-size:19px;
+ touch-action:manipulation;
+}
+#keypad button:active{background:#c45caa55;transform:scale(.95)}
+#keypad .utility{font-size:13px;color:#ffc4ef}
+#lockMessage{height:25px;margin-top:12px;color:#ffb8e9;font-size:12px}
+
+/* الغرفة */
+#room{
+ position:fixed;inset:0;overflow:hidden;
+ opacity:0;visibility:hidden;
+ background:
+ radial-gradient(ellipse at 50% 80%,#35203b 0%,transparent 42%),
+ radial-gradient(ellipse at 50% 20%,#21142e 0%,transparent 50%),
+ linear-gradient(180deg,#080510,#100a1b 65%,#1c1021);
+ transition:opacity 2s,visibility 2s;
+}
+#room.show{opacity:1;visibility:visible}
+.wall{
+ position:absolute;inset:0;
+ background:
+ radial-gradient(ellipse at 50% 65%,#5a3450 0%,transparent 45%),
+ linear-gradient(90deg,#090611,#1c1023 50%,#090611);
+}
+.wall:after{
+ content:"";position:absolute;inset:0;
+ background:repeating-linear-gradient(90deg,transparent 0 90px,#ffffff04 91px 92px);
+ opacity:.5;
+}
+.floor{
+ position:absolute;bottom:0;left:-10%;width:120%;height:27%;
+ background:linear-gradient(180deg,#211426,#08060e);
+ transform:perspective(250px) rotateX(5deg);
+ border-top:1px solid #d18ac022;
+}
+.roomTitle{
+ position:absolute;top:22px;left:0;right:0;text-align:center;
+ color:#e9c8e8;font-size:12px;letter-spacing:2px;
+ text-shadow:0 0 15px #ff7ad9;
+}
+.window{
+ position:absolute;top:13%;left:50%;transform:translateX(-50%);
+ width:min(48vw,220px);height:190px;
+ border:5px solid #5c3d61;border-radius:100px 100px 12px 12px;
+ background:radial-gradient(circle at 50% 40%,#514268,#151329 65%);
+ box-shadow:0 0 45px #a45cba22,inset 0 0 30px #080510;
+ opacity:.7;
+}
+.window:before,.window:after{
+ content:"";position:absolute;background:#77517b66;
+}
+.window:before{width:3px;height:100%;left:50%}
+.window:after{height:3px;width:100%;top:50%}
+
+.lightGlow{
+ position:absolute;left:50%;top:56%;
+ width:0;height:0;border-radius:50%;
+ transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#ffd58a44,#f6a34c1b 35%,transparent 70%);
+ transition:width 2s,height 2s;
+ pointer-events:none;
+}
+#room.lit .lightGlow{width:650px;height:650px}
+#room.lit{background:#100a17}
+
+/* الشمعة */
+.candleArea{
+ position:absolute;left:50%;top:53%;
+ transform:translate(-50%,-50%);
+ width:160px;height:240px;
+ display:flex;justify-content:center;align-items:flex-end;
+}
+.plate{
+ position:absolute;bottom:0;width:150px;height:22px;
+ border-radius:50%;
+ background:linear-gradient(#d4a8a2,#63404a 55%,#21151e);
+ box-shadow:0 8px 20px #0009,0 0 15px #f5b2a622;
+}
+.candle{
+ position:absolute;bottom:13px;width:65px;height:145px;
+ border-radius:13px 13px 8px 8px;
+ background:linear-gradient(90deg,#a96d72,#f5d2c0 25%,#fff0d8 55%,#b77d7d);
+ box-shadow:inset -9px 0 14px #71414c55,0 0 18px #ffca9a22;
+}
+.candle:before{
+ content:"";position:absolute;top:-5px;left:0;right:0;height:13px;
+ border-radius:50%;
+ background:linear-gradient(90deg,#bd8584,#fff0dc,#d5a3a0);
+}
+.wax{
+ position:absolute;top:2px;left:10px;width:13px;height:25px;
+ border-radius:0 0 12px 12px;background:#f4d6c5;
+}
+.wick{
+ position:absolute;bottom:155px;width:4px;height:16px;
+ background:#24151a;border-radius:5px;
+}
+.flame{
+ position:absolute;bottom:166px;width:23px;height:39px;
+ border-radius:80% 10% 70% 70%;
+ background:linear-gradient(#fff9c4,#ffc45d 55%,#ed6730);
+ opacity:0;transform-origin:bottom center;
+}
+#room.lit .flame{
+ opacity:1;animation:flicker .16s infinite alternate;
+}
+@keyframes flicker{
+ from{transform:rotate(-5deg) scale(.95);filter:drop-shadow(0 0 10px #ffb34d)}
+ to{transform:rotate(5deg) scale(1.08);filter:drop-shadow(0 0 22px #ffb34d)}
+}
+#room.lit .candleArea{
+ filter:drop-shadow(0 0 30px #ffb45a);
+}
+
+/* الكبريت */
+.matchbox{
+ position:absolute;bottom:13%;left:50%;
+ transform:translateX(-50%);
+ width:115px;height:48px;border-radius:7px;
+ border:1px solid #e3a3a366;
+ background:linear-gradient(135deg,#782b54,#30152e);
+ box-shadow:0 8px 25px #0008,0 0 20px #d75b9d22;
+ color:#ffe2f5;font-size:12px;
+}
+.matchbox:before{content:"♡";font-size:20px;margin-left:7px}
+.match{
+ position:absolute;z-index:20;bottom:calc(13% + 55px);
+ left:50%;width:8px;height:65px;border-radius:5px;
+ background:linear-gradient(90deg,#9b6039,#f4c28c,#9b6039);
+ transform:translateX(-50%);opacity:0;touch-action:none;
+}
+.match:before{
+ content:"";position:absolute;top:-7px;left:-2px;
+ width:12px;height:13px;border-radius:50%;background:#692c30;
+}
+.match.burning:before{
+ background:radial-gradient(circle,#fffbd0 0%,#ffb23e 45%,#e94a22 75%);
+ box-shadow:0 0 15px 6px #ff9b38;
+}
+.match.ready{opacity:1}
+.match.holding{z-index:50}
+.finger{
+ position:absolute;bottom:calc(13% + 100px);
+ left:calc(50% + 75px);font-size:40px;z-index:25;
+ animation:point 1s infinite alternate;
+ filter:drop-shadow(0 0 10px #ff9bdc);
+ pointer-events:none;
+}
+@keyframes point{
+ from{transform:translate(-5px,0)}
+ to{transform:translate(8px,12px)}
+}
+.instruction{
+ position:absolute;bottom:8%;left:0;right:0;
+ text-align:center;font-size:13px;color:#f6d8ef;
+ text-shadow:0 0 12px #e96acb;padding:0 15px;
+}
+
+/* الرسالة المقفلة */
+.sealed{
+ position:absolute;left:50%;top:76%;
+ transform:translate(-50%,-50%) scale(.7);
+ width:175px;height:115px;border:1px solid #f2c0e477;
+ border-radius:10px;
+ background:linear-gradient(145deg,#f5d9df,#c98da8);
+ color:#66344e;
+ box-shadow:0 12px 35px #0008,0 0 25px #f5a5db33;
+ opacity:0;visibility:hidden;transition:all 1s;
+}
+.sealed.show{
+ opacity:1;visibility:visible;
+ transform:translate(-50%,-50%) scale(1);
+}
+.sealed:before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(145deg,transparent 49%,#9e617c 50%,transparent 51%);
+ opacity:.35;
+}
+.seal{
+ position:absolute;left:50%;top:50%;
+ transform:translate(-50%,-50%);
+ width:40px;height:40px;border-radius:50%;
+ display:grid;place-items:center;
+ background:radial-gradient(circle,#e9a5bd,#8c3d61);
+ color:white;font-size:20px;
+ box-shadow:0 0 18px #a33d68;
+}
+.sealed span{
+ position:absolute;bottom:9px;left:0;right:0;
+ font-size:11px;text-align:center;
+}
+
+/* الرسالة المفتوحة */
+#letterOverlay{
+ position:fixed;inset:0;z-index:60;
+ display:grid;place-items:center;padding:18px;
+ background:#080510ef;
+ opacity:0;visibility:hidden;
+ transition:opacity .8s,visibility .8s;
+}
+#letterOverlay.open{opacity:1;visibility:visible}
+.letter{
+ width:min(100%,390px);max-height:85vh;overflow:auto;
+ padding:28px 22px;text-align:center;
+ border:1px solid #e8b4d6;border-radius:13px;
+ background:linear-gradient(145deg,#fff0e8,#f2d5e1 55%,#dcaec7);
+ color:#613b51;box-shadow:0 0 60px #e88acb55;
+ transform:rotateY(75deg) scale(.6);
+ transition:transform 1s cubic-bezier(.2,.8,.2,1);
+}
+#letterOverlay.open .letter{transform:rotateY(0) scale(1)}
+.letter .flower{font-size:32px}
+.letter h2{font:35px Amiri;color:#873f69;margin:5px}
+.letter p{font:19px/2 Amiri;margin:12px 0}
+.letter .signature{font-size:22px;color:#a3477d}
+.closeLetter{
+ border:1px solid #9c5c7d;background:#a75b83;
+ color:white;border-radius:25px;padding:9px 25px;margin-top:10px;
+}
+
+/* القلوب */
+.heart{
+ position:absolute;bottom:-30px;z-index:10;
+ color:#ff9bdb;pointer-events:none;
+ animation:rise 6s linear forwards;
+ text-shadow:0 0 15px #ff67d4;
+}
+@keyframes rise{
+ to{transform:translateY(-110vh) rotate(360deg);opacity:0}
+}
+@media(max-height:650px){
+ .candleArea{top:48%;transform:translate(-50%,-50%) scale(.8)}
+ .matchbox{bottom:10%}
+ .match{bottom:calc(10% + 55px)}
+ .finger{bottom:calc(10% + 100px)}
+ .instruction{bottom:5%}
+ .sealed{top:76%}
+}
+</style>
+</head>
+
+<body>
+
+<section id="lockScreen">
+ <div class="lockCard">
+  <div class="lockFlower">🌷</div>
+  <h2>إلى لمو</h2>
+  <p>وش رمز تلفونج يا لمو؟ 🤭</p>
+  <div class="dots">
+   <span class="dot"></span><span class="dot"></span>
+   <span class="dot"></span><span class="dot"></span>
+  </div>
+  <div id="keypad">
+   <button type="button" data-num="1">1</button>
+   <button type="button" data-num="2">2</button>
+   <button type="button" data-num="3">3</button>
+   <button type="button" data-num="4">4</button>
+   <button type="button" data-num="5">5</button>
+   <button type="button" data-num="6">6</button>
+   <button type="button" data-num="7">7</button>
+   <button type="button" data-num="8">8</button>
+   <button type="button" data-num="9">9</button>
+   <button type="button" data-action="clear" class="utility">مسح</button>
+   <button type="button" data-num="0">0</button>
+   <button type="button" data-action="delete" class="utility">⌫</button>
+  </div>
+  <div id="lockMessage"></div>
+ </div>
+</section>
+
+<main id="room">
+ <div class="wall"></div>
+ <div class="window"></div>
+ <div class="floor"></div>
+ <div class="lightGlow"></div>
+ <div class="roomTitle">✦ لحظة جميلة أعددتها لج يا لمو ✦</div>
+
+ <div class="candleArea">
+  <div class="plate"></div>
+  <div class="candle"><div class="wax"></div></div>
+  <div class="wick"></div>
+  <div class="flame"></div>
+ </div>
+
+ <button class="matchbox" id="matchbox" type="button">عود كبريت</button>
+ <div class="match" id="match"></div>
+ <div class="finger" id="finger">👆🏻</div>
+ <div class="instruction" id="instruction">
+  اضغطي على علبة الكبريت عشان تطلعين عود ✨
+ </div>
+
+ <button class="sealed" id="sealed" type="button">
+  <div class="seal">♥</div>
+  <span>رسالة صغيرة لج يا لمو</span>
+ </button>
+</main>
+
+<section id="letterOverlay">
+ <article class="letter">
+  <div class="flower">🤍 🕯️ 🤍</div>
+  <h2>إلى لمو الجميلة</h2>
+  <p>
+   في آخر أيام هالسنة، حبيت أخصص لج هالكلمات البسيطة...
+   <br><br>
+   لمو، يمكن ما تدرين شكثر وجودج يترك أثر حلو في قلوب الناس اللي حولج.
+   <br><br>
+   إنتي إنسانة طيبة، وقلبج أبيض ونقي، وفيج من العفوية واللطف أشياء تخلي التعامل وياج مريح وجميل.
+   <br><br>
+   طيبتج مو مجرد كلام، تبين في أسلوبج وتفاصيلج الصغيرة، وفي اهتمامج ومواقفج الحلوة.
+   <br><br>
+   وأكثر شي مميز فيج إنج تملكين قلب ما يحب الأذى، وروح فيها صفاء، وابتسامة تقدر تغيّر جو يوم كامل.
+   <br><br>
+   أتمنى ما تتغير فيج هالصفات الحلوة أبد، وتظلين بنفس نقاء قلبج وجمال روحج.
+   <br><br>
+   ومع بداية سنة جديدة، أتمنى لج أيام مليانة راحة وطمأنينة، وأخبار تفرح قلبج، وأمنيات تتحقق، وأبواب خير تنفتح لج من حيث ما تحتسبين.
+   <br><br>
+   أتمنى كل تعب يمر عليج يعقبه فرح، وكل يوم يديد يحمل لج سبب يخليج تبتسمين.
+   <br><br>
+   كل عام وإنتي بخير، ويا رب تكون سنتج أجمل من كل اللي فات.
+  </p>
+  <div class="signature">تستاهلين كل خير يا لمو 🤍</div>
+  <button class="closeLetter" id="closeLetter" type="button">
+   سكرّي الرسالة
+  </button>
+ </article>
+</section>
+
+<audio id="song" loop preload="auto">
+ <source src="./v14044g50000d9gkigfog65gidgurl1g.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(() => {
+ const PASSWORD = "0306";
+ const lock = document.getElementById("lockScreen");
+ const dots = [...document.querySelectorAll(".dot")];
+ const keypad = document.getElementById("keypad");
+ const lockMessage = document.getElementById("lockMessage");
+ const room = document.getElementById("room");
+ const matchbox = document.getElementById("matchbox");
+ const match = document.getElementById("match");
+ const finger = document.getElementById("finger");
+ const instruction = document.getElementById("instruction");
+ const sealed = document.getElementById("sealed");
+ const overlay = document.getElementById("letterOverlay");
+ const song = document.getElementById("song");
+
+ let entered = "";
+ let opened = false;
+ let matchLit = false;
+ let candleLit = false;
+ let dragging = false;
+ let heartsStarted = false;
+
+ function drawDots(){
+  dots.forEach((dot,i)=>dot.classList.toggle("active",i<entered.length));
+ }
+ function reset(){
+  entered="";
+  drawDots();
+ }
+
+ keypad.addEventListener("click",e=>{
+  const btn=e.target.closest("button");
+  if(!btn || opened)return;
+
+  if(btn.dataset.num!==undefined){
+   if(entered.length>=4)return;
+   entered+=btn.dataset.num;
+   drawDots();
+  }else if(btn.dataset.action==="delete"){
+   entered=entered.slice(0,-1);
+   drawDots();
+   lockMessage.textContent="";
+   return;
+  }else if(btn.dataset.action==="clear"){
+   reset();
+   lockMessage.textContent="";
+   return;
+  }
+
+  if(entered.length===4){
+   if(entered===PASSWORD){
+    opened=true;
+    lockMessage.textContent="صح عليج يا لمو 🤍";
+    lock.classList.add("hide");
+    room.classList.add("show");
+    song.play().catch(()=>{});
+   }else{
+    lockMessage.textContent="مو هذا الرمز… جربي مرة ثانية 🤭";
+    setTimeout(()=>{
+     reset();
+     lockMessage.textContent="";
+    },850);
+   }
+  }
+ });
+
+ function createHeart(){
+  const h=document.createElement("div");
+  h.className="heart";
+  h.textContent=["♡","♥","✧","🤍"][Math.floor(Math.random()*4)];
+  h.style.left=Math.random()*100+"%";
+  h.style.fontSize=(12+Math.random()*19)+"px";
+  h.style.animationDuration=(4+Math.random()*4)+"s";
+  room.appendChild(h);
+  setTimeout(()=>h.remove(),8000);
+ }
+
+ function startHearts(){
+  if(heartsStarted)return;
+  heartsStarted=true;
+  setInterval(createHeart,700);
+ }
+
+ matchbox.addEventListener("click",()=>{
+  if(candleLit || matchLit)return;
+  matchLit=true;
+  match.classList.add("ready","burning");
+  finger.style.display="none";
+  matchbox.style.opacity=".45";
+  instruction.textContent="الحين اسحبي عود الكبريت باتجاه فتيلة الشمعة 🕯️";
+ });
+
+ function moveMatch(x,y){
+  const rect=room.getBoundingClientRect();
+  match.style.left=(x-rect.left)+"px";
+  match.style.top=(y-rect.top-30)+"px";
+  match.style.bottom="auto";
+  match.style.transform="translateX(-50%) rotate(18deg)";
+ }
+
+ match.addEventListener("pointerdown",e=>{
+  if(!matchLit || candleLit)return;
+  dragging=true;
+  match.classList.add("holding");
+  match.setPointerCapture(e.pointerId);
+  moveMatch(e.clientX,e.clientY);
+ });
+
+ match.addEventListener("pointermove",e=>{
+  if(dragging)moveMatch(e.clientX,e.clientY);
+ });
+
+ function lightCandle(){
+  if(candleLit)return;
+  candleLit=true;
+  dragging=false;
+  room.classList.add("lit");
+  match.style.opacity="0";
+  matchbox.style.opacity=".25";
+  instruction.textContent="يا سلام… نور الشمعة انتشر 🤍";
+  startHearts();
+
+  setTimeout(()=>{
+   sealed.classList.add("show");
+   instruction.textContent="في رسالة مخبيتها لج… اضغطي عليها 🤍";
+  },1800);
+ }
+
+ match.addEventListener("pointerup",e=>{
+  if(!dragging)return;
+  dragging=false;
+
+  const candleRect=document.querySelector(".candle").getBoundingClientRect();
+  const near=
+   e.clientX>candleRect.left-55 &&
+   e.clientX<candleRect.right+55 &&
+   e.clientY>candleRect.top-80 &&
+   e.clientY<candleRect.bottom+30;
+
+  if(near){
+   lightCandle();
+  }else{
+   match.classList.remove("holding");
+   match.style.left="50%";
+   match.style.top="auto";
+   match.style.bottom="calc(13% + 55px)";
+   match.style.transform="translateX(-50%)";
+  }
+ });
+
+ sealed.addEventListener("click",()=>{
+  if(!candleLit)return;
+  overlay.classList.add("open");
+ });
+
+ document.getElementById("closeLetter").addEventListener("click",()=>{
+  overlay.classList.remove("open");
+ });
+
+ overlay.addEventListener("click",e=>{
+  if(e.target===overlay)overlay.classList.remove("open");
+ });
+})();
+</script>
+
+</body>
+</html>
